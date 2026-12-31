@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEBNEXA Sales Management</title>
+<style>
+body{font-family:Arial;background:#edf1f7;padding:15px;color:#24334a}
+.container{max-width:950px;margin:auto;background:white;padding:22px;border-radius:10px}
+h2{color:#174b83}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input,select{width:100%;padding:11px;box-sizing:border-box;border:1px solid #ccc;border-radius:5px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+button{padding:10px 15px;background:#1756a9;color:white;border:0;border-radius:5px;margin:12px 5px 0 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+td,th{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#eaf0f8}
+.total{font-size:20px;font-weight:bold;margin-top:15px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}table{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>WEBNEXA INTERNATIONAL</h2>
+<h3>Sales Management</h3>
+<div class="grid">
+<div><label>Invoice Number</label><input id="invoice" readonly></div>
+<div><label>Date</label><input id="date" type="date"></div>
+<div><label>Customer Name</label><input id="customer" placeholder="Customer name"></div>
+<div><label>Product Name</label><input id="product" placeholder="Product name"></div>
+<div><label>Quantity</label><input id="qty" type="number" min="1" value="1" oninput="calculate()"></div>
+<div><label>Selling Price ₹</label><input id="price" type="number" min="0" value="0" oninput="calculate()"></div>
+<div><label>GST %</label><select id="gst" onchange="calculate()"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></div>
+<div><label>Payment Status</label><select id="status"><option>Paid</option><option>Unpaid</option><option>Partial</option></select></div>
+</div>
+<div class="total">Total Amount: ₹ <span id="total">0.00</span></div>
+<button onclick="saveSale()">Save Sale</button>
+<button onclick="resetForm()">Clear</button>
+<h3>Sales History</h3>
+<table>
+<thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Product</th><th>Total ₹</th><th>Status</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+<script>
+let sales=JSON.parse(localStorage.getItem('webnexa_sales')||'[]');
+function nextInvoice(){
+let n=Number(localStorage.getItem('webnexa_sale_counter')||0)+1;
+return 'SALE-'+String(n).padStart(4,'0');
+}
+function calculate(){
+let q=Number(document.getElementById('qty').value)||0;
+let p=Number(document.getElementById('price').value)||0;
+let g=Number(document.getElementById('gst').value)||0;
+document.getElementById('total').textContent=(q*p*(1+g/100)).toFixed(2);
+}
+function saveSale(){
+let customer=document.getElementById('customer').value.trim();
+let product=document.getElementById('product').value.trim();
+let qty=Number(document.getElementById('qty').value);
+let price=Number(document.getElementById('price').value);
+if(!customer||!product||qty<=0||price<0){alert('Please enter valid sale details');return;}
+let invoice=document.getElementById('invoice').value;
+let sale={invoice,date:document.getElementById('date').value,customer,product,qty,price,gst:Number(document.getElementById('gst').value),total:Number(document.getElementById('total').textContent),status:document.getElementById('status').value};
+sales.push(sale);
+localStorage.setItem('webnexa_sales',JSON.stringify(sales));
+localStorage.setItem('webnexa_sale_counter',invoice.split('-')[1]);
+showSales();resetForm();
+}
+function showSales(){
+document.getElementById('list').innerHTML='';
+sales.forEach(s=>{
+let tr=document.createElement('tr');
+[s.invoice,s.date,s.customer,s.product,s.total.toFixed(2),s.status].forEach(v=>{
+let td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+});
+document.getElementById('list').appendChild(tr);
+});
+}
+function resetForm(){
+document.getElementById('invoice').value=nextInvoice();
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+['customer','product'].forEach(k=>document.getElementById(k).value='');
+document.getElementById('qty').value=1;
+document.getElementById('price').value=0;
+document.getElementById('gst').value=0;
+document.getElementById('status').value='Paid';
+calculate();
+}
+showSales();resetForm();
+</script>
+</body>
+</html>
