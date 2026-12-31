@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEBNEXA Product Management</title>
+<style>
+body{font-family:Arial;background:#edf1f7;padding:15px;color:#24334a}
+.container{max-width:1000px;margin:auto;background:white;padding:22px;border-radius:10px}
+h2{color:#174b83}
+label{display:block;margin:12px 0 5px;font-weight:bold}
+input,select{width:100%;padding:10px;box-sizing:border-box;border:1px solid #ccc;border-radius:5px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+button{padding:10px 15px;background:#1756a9;color:white;border:0;border-radius:5px;margin:10px 5px 0 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#eaf0f8}
+@media(max-width:600px){.grid{grid-template-columns:1fr}table{font-size:11px}td,th{padding:5px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>WEBNEXA INTERNATIONAL</h2>
+<h3>Product & Inventory Management</h3>
+<input type="hidden" id="editId">
+
+<div class="grid">
+<div><label>Product Name</label><input id="name" placeholder="Product name"></div>
+<div><label>Product Code</label><input id="code" placeholder="Product code"></div>
+<div><label>HSN Code</label><input id="hsn" placeholder="HSN code"></div>
+<div><label>Purchase Price ₹</label><input type="number" id="purchase" min="0" value="0"></div>
+<div><label>Selling Price ₹</label><input type="number" id="selling" min="0" value="0"></div>
+<div><label>GST Rate</label>
+<select id="gst"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></div>
+<div><label>Opening Stock</label><input type="number" id="stock" min="0" value="0"></div>
+</div>
+<button onclick="saveProduct()">Save Product</button>
+<button onclick="resetForm()">Clear</button>
+<h3>Product List</h3>
+<input id="search" placeholder="Search product..." oninput="showProducts()">
+<table>
+<thead><tr><th>Product</th><th>Code</th><th>Purchase ₹</th><th>Selling ₹</th><th>GST</th><th>Stock</th><th>Actions</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+<script>
+let products=JSON.parse(localStorage.getItem('webnexa_products')||'[]');
+function saveProduct(){
+let name=document.getElementById('name').value.trim();
+let code=document.getElementById('code').value.trim();
+if(!name||!code){alert('Product name and code required');return;}
+let id=document.getElementById('editId').value;
+let p={
+id:id||String(Date.now()),
+name,code,
+hsn:document.getElementById('hsn').value,
+purchase:Number(document.getElementById('purchase').value)||0,
+selling:Number(document.getElementById('selling').value)||0,
+gst:Number(document.getElementById('gst').value),
+stock:Number(document.getElementById('stock').value)||0
+};
+if(id)products=products.map(x=>x.id===id?p:x);
+else products.push(p);
+localStorage.setItem('webnexa_products',JSON.stringify(products));
+resetForm();showProducts();
+}
+function showProducts(){
+let q=document.getElementById('search').value.toLowerCase();
+let list=document.getElementById('list');list.innerHTML='';
+products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)).forEach(p=>{
+let tr=document.createElement('tr');
+[p.name,p.code,p.purchase,p.selling,p.gst+'%',p.stock].forEach(v=>{
+let td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+});
+let td=document.createElement('td');
+let e=document.createElement('button');e.textContent='Edit';e.onclick=()=>editProduct(p.id);
+let d=document.createElement('button');d.textContent='Delete';d.onclick=()=>deleteProduct(p.id);
+td.append(e,d);tr.appendChild(td);list.appendChild(tr);
+});
+}
+function editProduct(id){
+let p=products.find(x=>x.id===id);
+document.getElementById('editId').value=p.id;
+['name','code','hsn','purchase','selling','gst','stock'].forEach(k=>document.getElementById(k).value=p[k]);
+}
+function deleteProduct(id){
+if(confirm('Delete product?')){
+products=products.filter(p=>p.id!==id);
+localStorage.setItem('webnexa_products',JSON.stringify(products));
+showProducts();
+}
+}
+function resetForm(){
+['editId','name','code','hsn'].forEach(k=>document.getElementById(k).value='');
+['purchase','selling','stock'].forEach(k=>document.getElementById(k).value=0);
+document.getElementById('gst').value=0;
+}
+showProducts();
+</script>
+</body>
+</html>
