@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company Profile - WEBNEXA</title>
+<style>
+body{font-family:Arial;background:#f1f4f9;margin:0;padding:20px;color:#24334a}
+.container{max-width:650px;margin:25px auto;background:white;padding:25px;border-radius:12px}
+h2{color:#173b68}
+label{display:block;margin-top:15px;font-weight:bold}
+input,textarea{width:100%;padding:12px;margin-top:7px;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{margin-top:20px;background:#1756a9;color:white;border:0;padding:13px 22px;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>WEBNEXA INTERNATIONAL</h2>
+<h3>Company Profile</h3>
+
+<label>Company Name</label>
+<input id="name" value="WEBNEXA INTERNATIONAL">
+
+<label>Business Address</label>
+<textarea id="address" rows="3">Block C-10 cloth market Shop no.6 Second floor Mahatma Gandhi Marg Sanjay Place, AGRA</textarea>
+
+<label>GSTIN</label>
+<input id="gst" value="09MKLPK8770J1Z3">
+
+<label>Mobile Number</label>
+<input id="phone" value="9762440949">
+
+<label>Email Address</label>
+<input id="email" value="webnexa003@gmail.com">
+
+<label>State</label>
+<input id="state" value="Uttar Pradesh">
+
+<button onclick="saveProfile()">Save Company Profile</button>
+<p id="message"></p>
+</div>
+
+<script>
+function saveProfile(){
+const profile={
+name:document.getElementById('name').value,
+address:document.getElementById('address').value,
+gst:document.getElementById('gst').value,
+phone:document.getElementById('phone').value,
+email:document.getElementById('email').value,
+state:document.getElementById('state').value
+};
+localStorage.setItem('webnexa_company',JSON.stringify(profile));
+document.getElementById('message').innerText='Company Profile saved successfully!';
+}
+</script>
+</body>
+</html>
