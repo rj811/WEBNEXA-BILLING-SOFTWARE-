@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEBNEXA Customer Management</title>
+<style>
+body{font-family:Arial;background:#edf1f7;padding:15px;color:#24334a}
+.container{max-width:900px;margin:auto;background:white;padding:22px;border-radius:10px}
+h2{color:#174b83}
+input{padding:11px;width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:5px}
+label{display:block;margin:12px 0 5px;font-weight:bold}
+button{padding:10px 15px;background:#1756a9;color:white;border:0;border-radius:5px;margin:10px 5px 0 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:9px;text-align:left}
+th{background:#eaf0f8}
+@media(max-width:600px){table{font-size:12px}td,th{padding:5px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>WEBNEXA INTERNATIONAL</h2>
+<h3>Customer Management</h3>
+
+<input type="hidden" id="editId">
+
+<label>Customer Name</label>
+<input id="name" placeholder="Customer name">
+
+<label>Mobile Number</label>
+<input id="mobile" placeholder="Mobile number">
+
+<label>GSTIN</label>
+<input id="gst" placeholder="GST number">
+
+<label>Address</label>
+<input id="address" placeholder="Customer address">
+
+<label>State</label>
+<input id="state" placeholder="State">
+
+<button onclick="saveCustomer()">Save Customer</button>
+<button onclick="resetForm()">Clear</button>
+
+<h3>Customer List</h3>
+<input id="search" placeholder="Search customer..." oninput="showCustomers()">
+
+<table>
+<thead><tr><th>Name</th><th>Mobile</th><th>GSTIN</th><th>Actions</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+<script>
+let customers=JSON.parse(localStorage.getItem('webnexa_customers')||'[]');
+function saveCustomer(){
+let name=document.getElementById('name').value.trim();
+let mobile=document.getElementById('mobile').value.trim();
+if(!name||!mobile){alert('Name and mobile are required');return;}
+let id=document.getElementById('editId').value;
+let data={
+id:id||String(Date.now()),
+name,
+mobile,
+gst:document.getElementById('gst').value.trim(),
+address:document.getElementById('address').value.trim(),
+state:document.getElementById('state').value.trim()
+};
+if(id)customers=customers.map(c=>c.id===id?data:c);
+else customers.push(data);
+localStorage.setItem('webnexa_customers',JSON.stringify(customers));
+resetForm();showCustomers();
+}
+function showCustomers(){
+let q=document.getElementById('search').value.toLowerCase();
+document.getElementById('list').innerHTML='';
+customers.filter(c=>(c.name+' '+c.mobile).toLowerCase().includes(q)).forEach(c=>{
+let tr=document.createElement('tr');
+function cell(v){let td=document.createElement('td');td.textContent=v||'';tr.appendChild(td);}
+cell(c.name);cell(c.mobile);cell(c.gst);
+let td=document.createElement('td');
+let edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editCustomer(c.id);
+let del=document.createElement('button');del.textContent='Delete';del.onclick=()=>deleteCustomer(c.id);
+td.append(edit,del);tr.appendChild(td);
+document.getElementById('list').appendChild(tr);
+});
+}
+function editCustomer(id){
+let c=customers.find(x=>x.id===id);
+document.getElementById('editId').value=c.id;
+document.getElementById('name').value=c.name;
+document.getElementById('mobile').value=c.mobile;
+document.getElementById('gst').value=c.gst;
+document.getElementById('address').value=c.address;
+document.getElementById('state').value=c.state;
+}
+function deleteCustomer(id){
+if(confirm('Delete this customer?')){
+customers=customers.filter(c=>c.id!==id);
+localStorage.setItem('webnexa_customers',JSON.stringify(customers));
+showCustomers();
+}
+}
+function resetForm(){
+['editId','name','mobile','gst','address','state'].forEach(id=>document.getElementById(id).value='');
+}
+showCustomers();
+</script>
+</body>
+</html>
