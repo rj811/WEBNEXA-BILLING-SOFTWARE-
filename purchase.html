@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purchase Management - WEBNEXA INTERNATIONAL</title>
+<style>
+body{font-family:Arial;background:#f3f5f9;margin:0;padding:20px;color:#222}
+.container{max-width:1000px;margin:auto;background:white;padding:20px;border-radius:10px}
+h2{color:#183b66}
+input,button{padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:5px;box-sizing:border-box}
+input{width:100%}
+button{background:#174b83;color:white;cursor:pointer;border:0}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:9px;text-align:left}
+th{background:#e8eef6}
+.total{font-size:20px;font-weight:bold;margin-top:15px}
+.back{display:inline-block;margin-bottom:15px}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← Dashboard</a>
+<h2>Purchase Management</h2>
+
+<h3>Purchase Entry</h3>
+<label>Supplier Name</label>
+<input id="supplier" placeholder="Supplier name">
+
+<label>Invoice Number</label>
+<input id="invoice" placeholder="Supplier invoice number">
+
+<label>Purchase Date</label>
+<input id="date" type="date">
+
+<label>Product Name</label>
+<input id="product" placeholder="Product name">
+
+<label>Quantity</label>
+<input id="qty" type="number" min="1" placeholder="Quantity">
+
+<label>Rate (₹)</label>
+<input id="rate" type="number" min="0" step="0.01" placeholder="Rate">
+
+<label>GST (%)</label>
+<input id="gst" type="number" min="0" step="0.01" value="18">
+
+<button onclick="savePurchase()">Save Purchase</button>
+
+<div class="total" id="total">Total: ₹0.00</div>
+
+<h3>Purchase History</h3>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Supplier</th>
+<th>Invoice</th>
+<th>Product</th>
+<th>Qty</th>
+<th>Amount</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+</div>
+
+<script>
+let purchases = JSON.parse(localStorage.getItem("webnexa_purchases") || "[]");
+
+function calculate(){
+ let qty=Number(document.getElementById("qty").value)||0;
+ let rate=Number(document.getElementById("rate").value)||0;
+ let gst=Number(document.getElementById("gst").value)||0;
+ let subtotal=qty*rate;
+ let total=subtotal+(subtotal*gst/100);
+ document.getElementById("total").innerText="Total: ₹"+total.toFixed(2);
+ return total;
+}
+
+document.getElementById("qty").addEventListener("input",calculate);
+document.getElementById("rate").addEventListener("input",calculate);
+document.getElementById("gst").addEventListener("input",calculate);
+
+function savePurchase(){
+ let supplier=document.getElementById("supplier").value.trim();
+ let invoice=document.getElementById("invoice").value.trim();
+ let date=document.getElementById("date").value;
+ let product=document.getElementById("product").value.trim();
+ let qty=Number(document.getElementById("qty").value);
+ let rate=Number(document.getElementById("rate").value);
+ let gst=Number(document.getElementById("gst").value)||0;
+
+ if(!supplier||!invoice||!date||!product||qty<=0||rate<0){
+  alert("Please fill all required details correctly.");
+  return;
+ }
+
+ let subtotal=qty*rate;
+ let total=subtotal+(subtotal*gst/100);
+
+ purchases.push({supplier,invoice,date,product,qty,rate,gst,total});
+ localStorage.setItem("webnexa_purchases",JSON.stringify(purchases));
+
+ document.getElementById("supplier").value="";
+ document.getElementById("invoice").value="";
+ document.getElementById("date").value="";
+ document.getElementById("product").value="";
+ document.getElementById("qty").value="";
+ document.getElementById("rate").value="";
+ document.getElementById("gst").value="18";
+ calculate();
+ showPurchases();
+ alert("Purchase saved successfully!");
+}
+
+function showPurchases(){
+ let html="";
+ purchases.forEach((p,i)=>{
+  html+=`<tr>
+  <td>${p.date}</td>
+  <td>${p.supplier}</td>
+  <td>${p.invoice}</td>
+  <td>${p.product}</td>
+  <td>${p.qty}</td>
+  <td>₹${Number(p.total).toFixed(2)}</td>
+  <td><button onclick="deletePurchase(${i})">Delete</button></td>
+  </tr>`;
+ });
+ document.getElementById("history").innerHTML=html;
+}
+
+function deletePurchase(i){
+ if(confirm("Delete this purchase?")){
+  purchases.splice(i,1);
+  localStorage.setItem("webnexa_purchases",JSON.stringify(purchases));
+  showPurchases();
+ }
+}
+
+showPurchases();
+</script>
+</body>
+</html>
