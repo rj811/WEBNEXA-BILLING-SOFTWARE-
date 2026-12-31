@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEBNEXA GST Invoice</title>
+<style>
+body{font-family:Arial;background:#edf1f7;margin:0;padding:15px;color:#26364c}
+.container{max-width:950px;margin:auto;background:white;padding:22px;border-radius:10px}
+h2{color:#173d6b}
+input,select{padding:10px;border:1px solid #ccc;border-radius:5px;width:100%;box-sizing:border-box}
+label{font-size:13px;font-weight:bold;display:block;margin:12px 0 5px}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+button{padding:11px 16px;background:#174e91;color:white;border:0;border-radius:5px;margin:12px 5px 0 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ccc;padding:8px;text-align:left}
+th{background:#eaf0f8}
+.total{text-align:right;line-height:1.9;margin-top:15px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.container{padding:12px}table{font-size:12px}th,td{padding:5px}}
+@media print{body{background:white;padding:0}.container{padding:0;max-width:none}button{display:none}input,select{border:0;padding:2px;appearance:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>WEBNEXA INTERNATIONAL</h2>
+<p>Block C-10, Cloth Market, Shop No.6, Second Floor, Mahatma Gandhi Marg, Sanjay Place, Agra</p>
+<p>GSTIN: 09MKLPK8770J1Z3 | Mobile: 9762440949</p>
+<hr>
+<h3>TAX INVOICE</h3>
+<div class="row">
+<div><label>Invoice Number</label><input id="inv" readonly></div>
+<div><label>Invoice Date</label><input type="date" id="date"></div>
+<div><label>Customer Name</label><input id="customer" placeholder="Customer name"></div>
+<div><label>Customer GSTIN</label><input id="cgst" placeholder="Customer GSTIN"></div>
+<div><label>Customer Address</label><input id="address" placeholder="Customer address"></div>
+<div><label>Place of Supply</label><input id="place" placeholder="State"></div>
+</div>
+
+<h3>Product Details</h3>
+<table id="items">
+<thead><tr><th>Product</th><th>HSN</th><th>Qty</th><th>Rate ₹</th><th>GST %</th><th>Amount ₹</th></tr></thead>
+<tbody></tbody>
+</table>
+<button onclick="addItem()">+ Add Product</button>
+
+<div class="total">
+<div>Subtotal: ₹ <span id="sub">0.00</span></div>
+<div>CGST: ₹ <span id="cgstamt">0.00</span></div>
+<div>SGST: ₹ <span id="sgstamt">0.00</span></div>
+<div>IGST: ₹ <span id="igstamt">0.00</span></div>
+<h3>Grand Total: ₹ <span id="grand">0.00</span></h3>
+</div>
+<label>Payment Mode</label>
+<select id="payment"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Credit</option></select>
+<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="newInvoice()">New Invoice</button>
+</div>
+<script>
+let count=0;
+function addItem(){
+const tr=document.createElement('tr');
+tr.innerHTML=`
+<td><input placeholder="Product"></td>
+<td><input placeholder="HSN"></td>
+<td><input type="number" min="0" value="1" oninput="calculate()"></td>
+<td><input type="number" min="0" value="0" oninput="calculate()"></td>
+<td><select onchange="calculate()"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></td>
+<td class="amount">0.00</td>`;
+document.querySelector('#items tbody').appendChild(tr);
+calculate();
+}
+function calculate(){
+let sub=0,tax=0;
+document.querySelectorAll('#items tbody tr').forEach(tr=>{
+let qty=Number(tr.cells[2].querySelector('input').value)||0;
+let rate=Number(tr.cells[3].querySelector('input').value)||0;
+let gst=Number(tr.cells[4].querySelector('select').value)||0;
+let base=qty*rate;
+sub+=base;
+tax+=base*gst/100;
+tr.querySelector('.amount').textContent=(base*(1+gst/100)).toFixed(2);
+});
+let interstate=document.getElementById('place').value.trim().toLowerCase() && !document.getElementById('place').value.trim().toLowerCase().includes('uttar pradesh');
+let cg=interstate?0:tax/2,sg=interstate?0:tax/2,ig=interstate?tax:0;
+document.getElementById('sub').textContent=sub.toFixed(2);
+document.getElementById('cgstamt').textContent=cg.toFixed(2);
+document.getElementById('sgstamt').textContent=sg.toFixed(2);
+document.getElementById('igstamt').textContent=ig.toFixed(2);
+document.getElementById('grand').textContent=(sub+tax).toFixed(2);
+}
+function newInvoice(){
+count++;
+document.getElementById('inv').value='WEB-'+String(count).padStart(4,'0');
+document.getElementById('customer').value='';
+document.getElementById('cgst').value='';
+document.getElementById('address').value='';
+document.getElementById('place').value='';
+document.querySelector('#items tbody').innerHTML='';
+addItem();
+calculate();
+}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+newInvoice();
+</script>
+</body>
+</html>
